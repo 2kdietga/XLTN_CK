@@ -20,7 +20,10 @@ def main():
     parser.add_argument("--threshold-db", type=float, default=None,
                         help="Fixed Log-STE threshold; omit to use Otsu")
     parser.add_argument("--frame-ms", type=float, default=25.0)
-    parser.add_argument("--min-silence-ms", type=float, default=200.0)
+    parser.add_argument("--min-silence-ms", type=float, default=300.0)
+    parser.add_argument("--min-speech-ms", type=float, default=50.0)
+    parser.add_argument("--output", type=Path, default=None,
+                        help="Optional output WAV path")
     args = parser.parse_args()
 
     wav_path = Path(args.wav_path)
@@ -29,6 +32,7 @@ def main():
         threshold_db=args.threshold_db,
         frame_ms=args.frame_ms,
         min_silence_ms=args.min_silence_ms,
+        min_speech_ms=args.min_speech_ms,
     )
 
     print("\n--- SEGMENTATION RESULT ---")
@@ -37,11 +41,15 @@ def main():
     print(f"Threshold       : {result.threshold_db:.3f} dB")
     print(f"Frame           : {result.frame_ms:g} ms")
     print(f"Min silence gap : {result.min_silence_ms:g} ms")
+    print(f"Min speech      : {result.min_speech_ms:g} ms")
     print(f"Speech segments : {len(result.speech_segments)}")
     for index, (start, end) in enumerate(result.speech_segments, start=1):
         print(f"  {index}. {start:.3f}s -> {end:.3f}s ({end-start:.3f}s)")
 
-    output_path = wav_path.with_name(wav_path.stem + "_speech_only.wav")
+    output_path = args.output or (Path(__file__).resolve().parents[1]
+                                  / "B1" / "results" / "preprocessing"
+                                  / wav_path.parent.name
+                                  / (wav_path.stem + "_speech_only.wav"))
     if result.speech_audio.size:
         save_audio(output_path, result.speech_audio, result.sample_rate)
         print(f"Speech-only WAV : {output_path}")
