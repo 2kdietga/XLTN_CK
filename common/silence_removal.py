@@ -3,7 +3,8 @@
 
 Default pipeline (compatible with the previous training1.py approach):
     WAV -> mono/DC removal/peak normalization -> 25 ms STE -> Log-STE
-        -> threshold -> fill short internal silence gaps -> speech segments
+        -> threshold -> optional short-speech filtering
+        -> fill short internal silence gaps -> speech segments
 
 Threshold options:
     1. Pass threshold_db to use a fixed threshold (recommended after calibration).
@@ -47,6 +48,7 @@ class SegmentationResult:
     silence_chunks: List[np.ndarray]
     speech_audio: np.ndarray
     silence_audio: np.ndarray
+    min_speech_ms: float = 0.0
 
 
 def read_wav_file(
@@ -303,6 +305,42 @@ def _concatenate_chunks(chunks: Sequence[np.ndarray]) -> np.ndarray:
     return np.concatenate(chunks).astype(np.float64, copy=False)
 
 
+def remove_short_speech_regions(
+    speech_mask: np.ndarray,
+    frame_step_ms: float = 25.0,
+    min_speech_ms: float = 50.0,
+    *,
+    frame_ms: Optional[float] = None,
+) -> np.ndarray:
+    """Remove contiguous speech runs shorter than min_speech_ms.
+
+    Set min_speech_ms=0 to disable. For overlapping frames, a run of
+    k frames spans frame_ms + (k - 1) * frame_step_ms.
+    """
+    mask = np.asarray(speech_mask, dtype=bool).copy()
+    if mask.ndim != 1:
+        raise ValueError("speech_mask phải là mảng 1 chiều.")
+    width = frame_step_ms if frame_ms is None else frame_ms
+    if (not np.isfinite([frame_step_ms, min_speech_ms, width]).all()
+            or frame_step_ms <= 0 or width <= 0 or min_speech_ms < 0):
+        raise ValueError("Thông số thời lượng Speech không hợp lệ.")
+    if min_speech_ms == 0:
+        return mask
+
+    i = 0
+    while i < len(mask):
+        if not mask[i]:
+            i += 1
+            continue
+        start = i
+        while i < len(mask) and mask[i]:
+            i += 1
+        duration_ms = width + (i - start - 1) * frame_step_ms
+        if duration_ms < min_speech_ms:
+            mask[start:i] = False
+    return mask
+
+
 def split_speech_silence(
     signal: np.ndarray,
     sample_rate: int,
@@ -312,6 +350,7 @@ def split_speech_silence(
     frame_ms: float = 25.0,
     hop_ms: Optional[float] = None,
     min_silence_ms: float = 200.0,
+    min_speech_ms: float = 0.0,
 ) -> SegmentationResult:
     """Split a mono signal into Speech and Silence using Log-STE.
 
@@ -323,6 +362,8 @@ def split_speech_silence(
         frame_ms: frame duration; default 25 ms.
         hop_ms: frame step. None means no overlap (hop = frame duration).
         min_silence_ms: fill internal silence gaps shorter than this duration.
+        min_speech_ms: remove speech runs shorter than this duration before
+            filling gaps. Default 0 disables this optional filter.
 
     Returns:
         SegmentationResult containing speech/silence intervals, chunks, and
@@ -347,6 +388,15 @@ def split_speech_silence(
     threshold_db = float(threshold_db)
 
     speech_mask = classify_speech(log_ste, threshold_db)
+
+    # Remove isolated short speech candidates before filling silence gaps.
+    # Use the actual rounded frame and hop durations in milliseconds.
+    speech_mask = remove_short_speech_regions(
+        speech_mask,
+        frame_step_ms=round(sample_rate * effective_hop_ms / 1000.0) * 1000.0 / sample_rate,
+        min_speech_ms=min_speech_ms,
+        frame_ms=frame_length * 1000.0 / sample_rate,
+    )
     speech_mask = fill_short_silence_gaps(
         speech_mask,
         frame_step_ms=effective_hop_ms,
@@ -390,6 +440,7 @@ def split_speech_silence(
         silence_chunks=silence_chunks,
         speech_audio=_concatenate_chunks(speech_chunks),
         silence_audio=_concatenate_chunks(silence_chunks),
+        min_speech_ms=float(min_speech_ms),
     )
 
 
@@ -423,6 +474,7 @@ __all__ = [
     "classify_speech",
     "fill_short_silence_gaps",
     "remove_short_silences",
+    "remove_short_speech_regions",
     "mask_to_segments",
     "split_speech_silence",
     "process_wav",
