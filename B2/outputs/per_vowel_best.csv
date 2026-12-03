@@ -1,0 +1,6 @@
+﻿vowel,correct,wrong,total,most_correct,most_errors
+a,13,1,14,False,True
+e,13,1,14,False,True
+i,14,0,14,True,False
+o,14,0,14,True,False
+u,14,0,14,True,False
