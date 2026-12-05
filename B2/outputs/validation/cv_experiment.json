@@ -1,0 +1,25 @@
+{
+  "n_folds": 4,
+  "split_by": "speaker",
+  "random_state": 42,
+  "mfcc": {
+    "n_mfcc": 13,
+    "frame_ms": 25.0,
+    "hop_ms": 10.0,
+    "n_fft": 512,
+    "n_mels": 40
+  },
+  "segmentation": {
+    "threshold_db": null,
+    "frame_ms": 25.0,
+    "min_silence_ms": 200.0
+  },
+  "k_values": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "standardization": "Mean/std of training frames within each fold only",
+  "test_used": false
+}

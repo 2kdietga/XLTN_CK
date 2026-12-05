@@ -209,6 +209,153 @@ def plot_file_pipeline(relative_path):
 
     save_figure(fig, f"mfcc_{name}.png")
 
+def plot_pca_before_after(records):
+    """So sánh PCA của MFCC gốc và MFCC chuẩn hóa trên train.
+
+    Chỉ dùng khảo sát và làm slide.
+    Mỗi chấm là vector trung bình của một file.
+    """
+    # Thống kê từ các khung của toàn bộ train.
+    all_frames = np.concatenate([
+        record["frames"] for record in records
+    ], axis=0)
+
+    feature_mean = all_frames.mean(axis=0)
+    feature_std = all_frames.std(axis=0)
+    feature_std = np.where(feature_std < 1e-8, 1.0, feature_std)
+
+    # Vector đại diện mỗi file trước chuẩn hóa.
+    raw_vectors = np.stack([
+        record["mean"] for record in records
+    ])
+
+    # Chuẩn hóa từng khung rồi lấy trung bình mỗi file,
+    # giống thứ tự xử lý trong thí nghiệm validation.
+    standardized_vectors = np.stack([
+        (
+            (record["frames"] - feature_mean) / feature_std
+        ).mean(axis=0)
+        for record in records
+    ])
+
+    labels = np.array([
+        record["label"] for record in records
+    ])
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+    datasets = [
+        ("Trước chuẩn hóa", raw_vectors),
+        ("Sau chuẩn hóa", standardized_vectors),
+    ]
+
+    for ax, (title, vectors) in zip(axes, datasets):
+        # PCA riêng cho từng phương án.
+        pca = PCA(n_components=2)
+        points = pca.fit_transform(vectors)
+        variance = pca.explained_variance_ratio_ * 100
+
+        for vowel in VOWELS:
+            subset = points[labels == vowel]
+
+            ax.scatter(
+                subset[:, 0],
+                subset[:, 1],
+                color=COLORS[vowel],
+                label=f"/{vowel}/",
+                s=42,
+                alpha=0.75,
+                edgecolors="white",
+                linewidths=0.4,
+            )
+
+            center = subset.mean(axis=0)
+
+            ax.scatter(
+                center[0],
+                center[1],
+                color=COLORS[vowel],
+                marker="X",
+                s=180,
+                edgecolors="black",
+                linewidths=1,
+                zorder=5,
+            )
+
+        ax.set(
+            title=title,
+            xlabel=f"PC1 ({variance[0]:.1f}% phương sai)",
+            ylabel=f"PC2 ({variance[1]:.1f}% phương sai)",
+        )
+        ax.grid(alpha=0.2)
+        ax.legend(fontsize=10)
+
+    fig.suptitle(
+        "MFCC của 140 file train trước và sau chuẩn hóa",
+        fontsize=17,
+    )
+
+    fig.text(
+        0.5, 0.02,
+        "Chấm: một file. Dấu X: mẫu trung bình của nguyên âm.\n"
+        "PCA tính riêng: hai hình không cùng hệ tọa độ. "
+        "Không so trực tiếp khoảng cách giữa hai hình.",
+        ha="center",
+        fontsize=10,
+    )
+
+    fig.tight_layout(rect=(0, 0.10, 1, 0.94))
+    save_figure(fig, "train_pca_before_after.png")
+
+    # Hình bổ sung: xác nhận tác động của chuẩn hóa lên thang đo.
+    standardized_frames = (
+        all_frames - feature_mean
+    ) / feature_std
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+    for ax, values, title, color in [
+        (
+            axes[0],
+            all_frames.std(axis=0),
+            "Trước chuẩn hóa",
+            "#4C78A8",
+        ),
+        (
+            axes[1],
+            standardized_frames.std(axis=0),
+            "Sau chuẩn hóa",
+            "#F2A541",
+        ),
+    ]:
+        ax.bar(range(len(values)), values, color=color)
+        ax.set_xticks(
+            range(len(values)),
+            labels=[f"C{i}" for i in range(len(values))],
+        )
+        ax.set(
+            title=title,
+            xlabel="Hệ số MFCC",
+            ylabel="Độ lệch chuẩn trên các khung",
+        )
+        ax.grid(axis="y", alpha=0.2)
+
+    fig.suptitle(
+        "Thang biến thiên của các hệ số trước và sau chuẩn hóa",
+        fontsize=16,
+    )
+
+    fig.text(
+        0.5, 0.01,
+        "Thống kê trên toàn bộ khung train; hai biểu đồ dùng thang trục dọc riêng.\n"
+        "Độ lệch chuẩn bằng 1 sau chuẩn hóa là tính chất của phép biến đổi, "
+        "không phải bằng chứng tăng accuracy.",
+        ha="center",
+        fontsize=10,
+    )
+
+    fig.tight_layout(rect=(0, 0.13, 1, 0.92))
+    save_figure(fig, "train_std_before_after.png")
 
 def plot_durations(records):
     """So sánh độ dài vùng ổn định của 5 nguyên âm."""
@@ -437,6 +584,7 @@ def main():
     plot_durations(records)
     plot_pca(records)
     plot_mean_vectors(records)
+    plot_pca_before_after(records)
 
     print("\n=== KHẢO SÁT TRAIN ===")
     print(f"Tổng số file: {len(records)}")
