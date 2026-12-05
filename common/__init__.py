@@ -1,4 +1,24 @@
-# Public functions for the shared common package.
+
+"""
+Shared utilities for speech recognition tasks B1-B4.
+"""
+
+# Audio loading and metadata
+from .audio import (
+    load_audio,
+    get_audio_info,
+)
+
+# Dataset loading and management
+from .dataset import (
+    scan_audio,
+    load_labels,
+    load_vowel_dataset,
+    load_word_dataset,
+    export_csv,
+)
+
+# Speech / silence segmentation
 from .silence_removal import (
     SegmentationResult,
     read_wav_file,
@@ -16,6 +36,18 @@ from .silence_removal import (
 )
 
 __all__ = [
+    # Audio
+    "load_audio",
+    "get_audio_info",
+
+    # Dataset
+    "scan_audio",
+    "load_labels",
+    "load_vowel_dataset",
+    "load_word_dataset",
+    "export_csv",
+
+    # Segmentation
     "SegmentationResult",
     "read_wav_file",
     "extract_ste",
