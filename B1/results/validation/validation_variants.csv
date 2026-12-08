@@ -1,0 +1,5 @@
+﻿variant,mean_cv_accuracy_pct,correct_across_fft,total_across_fft
+raw,84.2857,354,420
+l2,87.8571,369,420
+preemphasis,86.4286,363,420
+preemphasis_l2,90.0,378,420
