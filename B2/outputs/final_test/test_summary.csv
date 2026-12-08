@@ -1,0 +1,11 @@
+﻿method,model,N_MFCC,K,correct,total,accuracy_percent
+raw,Mean,13,1,62,70,88.57142857142857
+raw,KMeans,13,2,65,70,92.85714285714286
+raw,KMeans,13,3,65,70,92.85714285714286
+raw,KMeans,13,4,66,70,94.28571428571429
+raw,KMeans,13,5,68,70,97.14285714285714
+standardized,Mean,13,1,69,70,98.57142857142857
+standardized,KMeans,13,2,64,70,91.42857142857143
+standardized,KMeans,13,3,67,70,95.71428571428571
+standardized,KMeans,13,4,65,70,92.85714285714286
+standardized,KMeans,13,5,65,70,92.85714285714286
