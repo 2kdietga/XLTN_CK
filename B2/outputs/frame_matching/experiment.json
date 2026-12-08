@@ -1,0 +1,26 @@
+{
+  "hypothesis": "Match frame-level KMeans centers with frame-level validation features",
+  "folds_source": "E:\\Thực hành môn học\\XLTN\\Cuối Kỳ\\B2\\outputs\\validation\\speaker_folds.csv",
+  "same_centers_for_both_matchers": true,
+  "new_score": "Mean Euclidean distance to nearest center of each vowel across frames",
+  "mfcc": {
+    "n_mfcc": 13,
+    "frame_ms": 25.0,
+    "hop_ms": 10.0,
+    "n_fft": 512,
+    "n_mels": 40
+  },
+  "segmentation": {
+    "threshold_db": null,
+    "frame_ms": 25.0,
+    "min_silence_ms": 200.0
+  },
+  "random_state": 42,
+  "k_values": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "test_used": false
+}
