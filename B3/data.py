@@ -13,7 +13,7 @@ def load_metadata(root):
     return df.reset_index(drop=True)
 
 
-def extract_one(path, pipeline, min_speech_ms=0.0):
+def extract_speech(path, min_speech_ms=0.0):
     signal, sr = load_audio(path)
     seg = process_wav(path, min_speech_ms=min_speech_ms)
     if not seg.speech_segments:
@@ -21,10 +21,14 @@ def extract_one(path, pipeline, min_speech_ms=0.0):
     start, end = max(seg.speech_segments, key=lambda pair: pair[1]-pair[0])
     # SegmentationResult speech_segments are seconds, not sample indices.
     speech = signal[max(0, int(round(start*sr))):min(len(signal), int(round(end*sr)))]
+    return speech, sr
+
+
+def extract_one(path, pipeline, min_speech_ms=0.0):
+    speech, sr = extract_speech(path, min_speech_ms)
     return pipeline.transform(speech, sr)
 
 
 def build_features(df, config):
     pipeline = FeaturePipeline(config)
-    # Cache within a configuration; each sample retains its full time sequence.
     return [extract_one(row.path, pipeline) for row in df.itertuples(index=False)]

@@ -8,10 +8,21 @@ class VowelHMM:
 
     def _new_model(self):
         c = self.config
-        return GMMHMM(n_components=c.n_states, n_mix=c.n_mixes,
+        if c.topology == 'ergodic':
+            return GMMHMM(n_components=c.n_states, n_mix=c.n_mixes,
+                          covariance_type='diag', n_iter=c.n_iter, tol=c.tol,
+                          min_covar=c.min_covar, random_state=c.random_state,
+                          verbose=False)
+        model = GMMHMM(n_components=c.n_states, n_mix=c.n_mixes,
                       covariance_type='diag', n_iter=c.n_iter, tol=c.tol,
                       min_covar=c.min_covar, random_state=c.random_state,
-                      verbose=False)
+                      init_params='mcw', params='tmcw', verbose=False)
+        model.startprob_ = np.eye(1, c.n_states, 0).ravel()
+        model.transmat_ = np.zeros((c.n_states, c.n_states))
+        for state in range(c.n_states - 1):
+            model.transmat_[state, state:state + 2] = (0.5, 0.5)
+        model.transmat_[-1, -1] = 1.0
+        return model
 
     def fit(self, sequences, labels):
         self.models = {}
@@ -26,8 +37,11 @@ class VowelHMM:
         return self
 
     def predict_one(self, sequence):
-        scores = {label: model.score(sequence) for label, model in self.models.items()}
+        scores = self.score_one(sequence)
         return max(scores, key=scores.get)
+
+    def score_one(self, sequence):
+        return {label: float(model.score(sequence)) for label, model in self.models.items()}
 
     def predict(self, sequences):
         return [self.predict_one(x) for x in sequences]
@@ -36,4 +50,7 @@ class VowelHMM:
         return self.models[label].decode(sequence, algorithm='viterbi')
 
     def convergence(self):
-        return {label: list(model.monitor_.history) for label, model in self.models.items()}
+        return {label: {'log_likelihood': [float(v) for v in model.monitor_.history],
+                        'iterations': model.monitor_.iter,
+                        'converged': bool(model.monitor_.converged)}
+                for label, model in self.models.items()}

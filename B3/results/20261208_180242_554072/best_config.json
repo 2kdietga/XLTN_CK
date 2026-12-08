@@ -1,0 +1,14 @@
+{
+  "n_features": 13,
+  "n_states": 5,
+  "n_mixes": 1,
+  "frame_ms": 25.0,
+  "hop_ms": 10.0,
+  "n_fft": 512,
+  "n_mels": 40,
+  "delta_width": 5,
+  "n_iter": 199,
+  "tol": 0.00014096175149815865,
+  "min_covar": 0.002550298070162891,
+  "random_state": 42
+}
