@@ -10,3 +10,6 @@ pandas
 tqdm
 jupyter
 ipykernel
+optuna
+joblib
+plotly
