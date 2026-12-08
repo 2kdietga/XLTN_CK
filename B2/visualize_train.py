@@ -528,6 +528,67 @@ def plot_mean_vectors(records):
 
     save_figure(fig, "train_mean_mfcc_vectors.png")
 
+def plot_two_mfcc_dimensions(records, dim_x=2, dim_y=3):
+    """Vẽ trực tiếp hai hệ số MFCC, không dùng PCA."""
+    vectors = np.stack([
+        record["mean"] for record in records
+    ])
+
+    labels = np.array([
+        record["label"] for record in records
+    ])
+
+    n_dimensions = vectors.shape[1]
+
+    if not (
+        0 <= dim_x < n_dimensions
+        and 0 <= dim_y < n_dimensions
+        and dim_x != dim_y
+    ):
+        raise ValueError("Cần chọn hai hệ số MFCC khác nhau, hợp lệ.")
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+
+    for vowel in VOWELS:
+        subset = vectors[labels == vowel]
+
+        ax.scatter(
+            subset[:, dim_x],
+            subset[:, dim_y],
+            color=COLORS[vowel],
+            label=f"/{vowel}/",
+            s=55,
+            alpha=0.8,
+            edgecolors="white",
+            linewidths=0.5,
+        )
+
+    ax.set(
+        title=(
+            f"Biểu diễn nguyên âm bằng hai hệ số "
+            f"MFCC C{dim_x} và C{dim_y}"
+        ),
+        xlabel=f"Giá trị hệ số C{dim_x}",
+        ylabel=f"Giá trị hệ số C{dim_y}",
+    )
+
+    ax.legend(title="Nhãn nguyên âm")
+    ax.grid(alpha=0.25)
+
+    fig.text(
+        0.5, 0.01,
+        "Mỗi chấm: MFCC trung bình của một file train.\n"
+        "Chỉ vẽ hai hệ số; nhận dạng vẫn sử dụng đủ 13 hệ số.",
+        ha="center",
+        fontsize=10,
+    )
+
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+
+    save_figure(
+        fig,
+        f"train_mfcc_C{dim_x}_C{dim_y}.png",
+    )
 
 def main():
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -585,6 +646,7 @@ def main():
     plot_pca(records)
     plot_mean_vectors(records)
     plot_pca_before_after(records)
+    plot_two_mfcc_dimensions(records, dim_x=2, dim_y=3)
 
     print("\n=== KHẢO SÁT TRAIN ===")
     print(f"Tổng số file: {len(records)}")
