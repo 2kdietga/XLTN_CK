@@ -1,0 +1,4 @@
+﻿variant,n_fft,correct,wrong,accuracy
+l2_only,512,63,7,90.0
+l2_only,1024,63,7,90.0
+l2_only,2048,63,7,90.0
