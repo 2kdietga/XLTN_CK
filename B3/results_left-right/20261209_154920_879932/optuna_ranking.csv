@@ -1,0 +1,4 @@
+topology,ablation_mode,alpha,skip_ratio,force_end_state,covariance_type,tune_covariance,use_scaler,drop_c0,pre_emphasis,n_features,n_states,n_mixes,frame_ms,hop_ms,n_fft,n_mels,delta_width,n_iter,tol,min_covar,random_state,mean_accuracy,std_accuracy,fold_scores,study,trial_number
+left-right,none,1.0,0.0,True,tied,True,False,False,0.97,26,3,3,25.0,5.0,512,40,5,100,0.001,0.005386243888953195,42,0.9493333333333334,0.050349886902664544,"[0.9666666666666667, 0.9, 1.0, 1.0, 0.88]",top_1,8
+left-right,none,1.0,0.0,True,tied,True,False,False,0.97,26,4,2,30.0,10.0,1024,40,7,100,0.001,9.46217535646148e-05,42,0.9426666666666668,0.049817444512718405,"[0.9, 0.9333333333333333, 1.0, 1.0, 0.88]",top_2,4
+left-right,none,1.0,0.0,True,diag,True,False,False,0.0,39,5,2,25.0,10.0,512,40,5,100,0.001,0.001,42,0.9280000000000002,0.022070593809662458,"[0.9333333333333333, 0.9, 0.9666666666666667, 0.92, 0.92]",top_3,0

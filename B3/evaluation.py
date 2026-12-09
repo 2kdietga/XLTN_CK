@@ -4,7 +4,8 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix
-from .data import build_features, extract_speech
+from threadpoolctl import threadpool_limits
+from .data import build_features, extract_speech, scale_sequences
 from .models import VowelHMM
 from .training.cross_validation import LABELS, evaluate_cv
 from .visualization import plot_confusion, plot_em, plot_viterbi
@@ -37,11 +38,13 @@ def validate(df, config, out, folds=None):
               'correct': int(predictions.correct.sum()), 'incorrect': int((~predictions.correct).sum())})
     return result
 
+@threadpool_limits.wrap(limits=1)
 def evaluate_test(train, test, config, out, seed=42):
     out.mkdir(parents=True, exist_ok=True)
-    model = VowelHMM(config).fit(build_features(train, config), train.label.to_numpy())
-    joblib.dump({'config': config, 'model': model}, out / 'model.joblib')
-    sequences = build_features(test, config)
+    train_sequences, sequences, scaler = scale_sequences(
+        build_features(train, config), build_features(test, config), config.use_scaler)
+    model = VowelHMM(config).fit(train_sequences, train.label.to_numpy())
+    joblib.dump({'config': config, 'model': model, 'scaler': scaler}, out / 'model.joblib')
     rows = []
     for row, sequence in zip(test.itertuples(index=False), sequences):
         scores = model.score_one(sequence)

@@ -1,0 +1,113 @@
+[
+  {
+    "name": "left-right",
+    "config": {
+      "topology": "left-right",
+      "ablation_mode": "none",
+      "alpha": 1.0,
+      "skip_ratio": 0.0,
+      "force_end_state": true,
+      "covariance_type": "tied",
+      "tune_covariance": false,
+      "use_scaler": false,
+      "drop_c0": false,
+      "pre_emphasis": 0.97,
+      "n_features": 26,
+      "n_states": 4,
+      "n_mixes": 3,
+      "frame_ms": 25.0,
+      "hop_ms": 5,
+      "n_fft": 512,
+      "n_mels": 26,
+      "delta_width": 5,
+      "n_iter": 30,
+      "tol": 0.001,
+      "min_covar": 0.000136,
+      "random_state": 42
+    },
+    "mean_accuracy": 0.9213333333333333,
+    "std_accuracy": 0.06698590233109585,
+    "fold_scores": [
+      0.9,
+      0.8666666666666667,
+      1.0,
+      1.0,
+      0.84
+    ],
+    "seconds": 70.02959999999803
+  },
+  {
+    "name": "ergodic",
+    "config": {
+      "topology": "ergodic",
+      "ablation_mode": "none",
+      "alpha": 1.0,
+      "skip_ratio": 0.0,
+      "force_end_state": true,
+      "covariance_type": "tied",
+      "tune_covariance": false,
+      "use_scaler": false,
+      "drop_c0": false,
+      "pre_emphasis": 0.97,
+      "n_features": 26,
+      "n_states": 4,
+      "n_mixes": 3,
+      "frame_ms": 25.0,
+      "hop_ms": 5,
+      "n_fft": 512,
+      "n_mels": 26,
+      "delta_width": 5,
+      "n_iter": 30,
+      "tol": 0.001,
+      "min_covar": 0.000136,
+      "random_state": 42
+    },
+    "mean_accuracy": 0.8933333333333333,
+    "std_accuracy": 0.05481281277625189,
+    "fold_scores": [
+      0.9,
+      0.8,
+      0.9666666666666667,
+      0.92,
+      0.88
+    ],
+    "seconds": 67.10350199999812
+  },
+  {
+    "name": "bakis",
+    "config": {
+      "topology": "left-right",
+      "ablation_mode": "bakis_tempered",
+      "alpha": 0.5,
+      "skip_ratio": 0.1,
+      "force_end_state": true,
+      "covariance_type": "tied",
+      "tune_covariance": false,
+      "use_scaler": false,
+      "drop_c0": false,
+      "pre_emphasis": 0.97,
+      "n_features": 26,
+      "n_states": 4,
+      "n_mixes": 3,
+      "frame_ms": 25.0,
+      "hop_ms": 5,
+      "n_fft": 512,
+      "n_mels": 26,
+      "delta_width": 5,
+      "n_iter": 30,
+      "tol": 0.001,
+      "min_covar": 0.000136,
+      "random_state": 42
+    },
+    "mean_accuracy": 0.9573333333333334,
+    "std_accuracy": 0.035175749222061105,
+    "fold_scores": [
+      0.9333333333333333,
+      0.9333333333333333,
+      1.0,
+      1.0,
+      0.92
+    ],
+    "seconds": 69.57046840000112
+  }
+]

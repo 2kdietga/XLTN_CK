@@ -1,5 +1,13 @@
+import logging
 import numpy as np
-from hmmlearn.hmm import GMMHMM
+from .fast_gmm_hmm import FastGMMHMM as GMMHMM
+
+class _QuietConvergence(logging.Filter):
+    def filter(self, record):
+        return not record.getMessage().startswith('Model is not converging.')
+
+
+logging.getLogger('hmmlearn.base').addFilter(_QuietConvergence())
 
 class VowelHMM:
     def __init__(self, config):
@@ -8,15 +16,27 @@ class VowelHMM:
 
     def _new_model(self):
         c = self.config
+        if c.covariance_type == 'diag':
+            covariance_prior = {'covars_prior': -1.0, 'covars_weight': c.min_covar}
+        elif c.covariance_type == 'tied':
+            covariance_prior = {'covars_prior': c.min_covar * np.eye(c.feature_dimension),
+                                'covars_weight': -(c.n_mixes + c.feature_dimension)}
+        else:
+            covariance_prior = {'covars_prior': c.min_covar * np.eye(c.feature_dimension)}
+        mixture_prior = {'weights_prior': 1.01, 'means_weight': 1e-3}
         if c.topology == 'ergodic':
             return GMMHMM(n_components=c.n_states, n_mix=c.n_mixes,
-                          covariance_type='diag', n_iter=c.n_iter, tol=c.tol,
+                          covariance_type=c.covariance_type, n_iter=c.n_iter, tol=c.tol,
                           min_covar=c.min_covar, random_state=c.random_state,
-                          verbose=False)
+                          transmat_prior=1.01, verbose=False,
+                          **mixture_prior, **covariance_prior)
         model = GMMHMM(n_components=c.n_states, n_mix=c.n_mixes,
-                      covariance_type='diag', n_iter=c.n_iter, tol=c.tol,
+                      covariance_type=c.covariance_type, n_iter=c.n_iter, tol=c.tol,
                       min_covar=c.min_covar, random_state=c.random_state,
-                      init_params='mcw', params='tmcw', verbose=False)
+                      init_params='mcw', params='tmcw', verbose=False,
+                      transmat_prior=np.eye(c.n_states) * 0.01
+                      + np.diag(np.full(c.n_states - 1, 0.01), 1) + 1.0,
+                      **mixture_prior, **covariance_prior)
         model.startprob_ = np.eye(1, c.n_states, 0).ravel()
         model.transmat_ = np.zeros((c.n_states, c.n_states))
         for state in range(c.n_states - 1):

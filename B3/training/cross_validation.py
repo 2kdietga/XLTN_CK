@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
-from ..data import build_features
+from threadpoolctl import threadpool_limits
+from ..data import build_features, feature_key, scale_sequences
 from ..models import VowelHMM
 
 LABELS = ('a', 'e', 'i', 'o', 'u')
@@ -15,16 +16,28 @@ def folds_for(df, n_splits=5):
             raise AssertionError('Speaker leakage in GroupKFold')
     return folds
 
-def evaluate_cv(df, config, n_splits=5, folds=None, predictions=False):
+@threadpool_limits.wrap(limits=1)
+def evaluate_cv(df, config, n_splits=5, folds=None, predictions=False, feature_cache=None):
     folds = folds if folds is not None else folds_for(df, n_splits)
     labels = df['label'].astype(str).to_numpy()
-    sequences = build_features(df, config)
+    if feature_cache is None:
+        sequences = build_features(df, config)
+    else:
+        key = feature_key(config, df)
+        if key not in feature_cache:
+            feature_cache[key] = build_features(df, config)
+        sequences = feature_cache[key]
     scores, rows = [], []
     for fold_number, (train_idx, val_idx) in enumerate(folds, 1):
-        model = VowelHMM(config).fit([sequences[i] for i in train_idx], labels[train_idx])
+        train_sequences, val_sequences, _ = scale_sequences(
+            [sequences[i] for i in train_idx], [sequences[i] for i in val_idx],
+            config.use_scaler)
+        model = VowelHMM(config).fit(train_sequences, labels[train_idx])
         correct = 0
-        for i in val_idx:
-            likelihoods = model.score_one(sequences[i])
+        for i, sequence in zip(val_idx, val_sequences):
+            likelihoods = model.score_one(sequence)
+            if not np.isfinite(list(likelihoods.values())).all():
+                raise ValueError('Non-finite HMM scores')
             predicted = max(likelihoods, key=likelihoods.get)
             correct += predicted == labels[i]
             if predictions:
