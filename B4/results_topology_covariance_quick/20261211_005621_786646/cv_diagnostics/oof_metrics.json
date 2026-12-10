@@ -1,0 +1,8 @@
+{
+  "accuracy": 0.6701923076923076,
+  "correct": 697,
+  "total": 1040,
+  "folds": 2,
+  "mean_fold_accuracy": 0.6701923076923078,
+  "std_fold_accuracy": 0.1355769230769231
+}

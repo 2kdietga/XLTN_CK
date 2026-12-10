@@ -20,6 +20,16 @@ With `--tune-covariance`, Optuna chooses `diag` or `tied`. It also tunes pre-emp
 
 Search starts with the base Grid configuration and the alternative covariance type before multivariate TPE exploration. EM `n_iter` and `tol` stay at the base configuration values (defaults 100 and 0.001); they no longer consume search dimensions. CV and final evaluation limit native numerical libraries to one thread, and Grid also reuses raw features. `optuna_trials.csv` is updated after each trial with `elapsed_seconds`, including failed/pruned trials. These changes apply to newly started processes.
 
+### Post-hoc hidden-state analysis
+
+Analyze saved repeated runs without fitting or tuning models:
+
+```powershell
+.\.venv312\Scripts\python.exe -m B3.state_analysis --repeated-root B3/results_repeated --vowel all
+```
+
+This decodes each utterance with its known-vowel HMM and saves diagnostics under each `run_*/state_analysis/all_vowels/` directory: speaker-by-state heatmaps and NMI/entropy tables, normalized time-position distributions, frame RMS and delta-MFCC summaries by state, and a two-panel PCA projection colored by state and speaker. Use `--vowel a` for one vowel or `--projection tsne` for a sampled t-SNE view. These are descriptive analyses; state/speaker association does not prove that an HMM state represents speaker identity. The command is independent of Optuna and never refits a model.
+
 For a smaller runtime budget, use `--n-iter 30 --patience 10`. The first option caps EM iterations. The second stops each study after ten consecutive trials without improving CV mean or its standard-deviation tiebreaker, after at least fifteen trials. It can miss a later improvement; leave patience at zero to run the whole budget. Tied Gaussian densities reuse one factorization per state through `FastGMMHMM`, preserving the original likelihood formula.
 
 `search_diagnostics.json` records a small train-only CV comparison at 30 EM iterations. Its best candidate is saved in `configs/cv_candidate.json`; it is a search starting point, not an independently validated final model. To refine it without another Grid search, run `python -m B3.run optuna --config-json B3/configs/cv_candidate.json --trials 30 --tune-covariance --patience 10 --out B3/results_refine_30`. This command only searches train CV and does not evaluate test.

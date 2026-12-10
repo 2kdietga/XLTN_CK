@@ -1,0 +1,2 @@
+n_features,n_fft,frame_ms,hop_ms,n_states,n_mixes,topology,covariance_type,status,mean_accuracy,std_accuracy,fold_scores
+39,512,25.0,10.0,5,2,bakis_tempered,diag,ok,0.7336538461538462,0.09713918215663118,"[0.759615, 0.543269, 0.774038, 0.774038, 0.817308]"
