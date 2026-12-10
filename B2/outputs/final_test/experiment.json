@@ -1,0 +1,21 @@
+{
+  "mfcc": {
+    "n_mfcc": 13,
+    "frame_ms": 25.0,
+    "hop_ms": 10.0,
+    "n_fft": 512,
+    "n_mels": 40
+  },
+  "segmentation": {
+    "threshold_db": null,
+    "frame_ms": 25.0,
+    "min_silence_ms": 200.0
+  },
+  "random_state": 42,
+  "kmeans_n_init": 10,
+  "train_files": 140,
+  "test_files": 70,
+  "scaler_fit_on": "training frames only",
+  "selected_k_by_validation": 2,
+  "best_standardized_k_on_test": 3
+}

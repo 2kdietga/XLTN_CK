@@ -1,0 +1,4 @@
+﻿variant,n_fft,correct,wrong,accuracy
+preemphasis_l2,512,64,6,91.42857142857143
+preemphasis_l2,1024,64,6,91.42857142857143
+preemphasis_l2,2048,64,6,91.42857142857143

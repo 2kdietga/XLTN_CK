@@ -1,0 +1,22 @@
+{
+  "train_files": 140,
+  "test_files": 70,
+  "train_speakers": 28,
+  "test_speakers": 14,
+  "mfcc": {
+    "n_mfcc": 13,
+    "frame_ms": 25.0,
+    "hop_ms": 10.0,
+    "n_fft": 512,
+    "n_mels": 40
+  },
+  "segmentation": {
+    "threshold_db": null,
+    "frame_ms": 25.0,
+    "min_silence_ms": 200.0
+  },
+  "random_state": 42,
+  "kmeans_n_init": 10,
+  "best_k_on_test": 5,
+  "best_accuracy_percent": 97.14285714285714
+}

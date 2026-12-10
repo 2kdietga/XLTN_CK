@@ -1,0 +1,4 @@
+﻿variant,n_fft,correct,wrong,accuracy
+baseline,512,58,12,82.85714285714286
+baseline,1024,58,12,82.85714285714286
+baseline,2048,58,12,82.85714285714286
