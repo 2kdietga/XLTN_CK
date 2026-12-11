@@ -1,0 +1,7 @@
+Input WAV: data\data_4\train\P\P43.wav
+Sample rate: 16000 Hz; input samples: 25600
+Silero primary crop: 0.536s–1.288s (0.752s), padding 40 ms, threshold 0.20
+Otsu threshold: -34.829 dB; speech segments: [(0.65, 0.95)]
+Otsu output duration after joining segments: 0.300s
+Both methods received the same mono, DC-removed, peak-normalized waveform.
+The low-amplitude onset before the Otsu boundary may include initial /s/ frication; verify by listening because waveform amplitude alone cannot identify phonemes.

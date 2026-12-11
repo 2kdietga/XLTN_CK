@@ -7,16 +7,18 @@ comparing the word models, then runs Viterbi on the predicted word model for
 that utterance. There is one well-defined Viterbi path per audio file.
 
 `configs/recommended.json` selects the best tested single-model setting:
-39 MFCC/delta/delta-delta features, 6 states, 2 mixtures, tied covariance with
+39 MFCC/delta/delta-delta features, 7 states, 2 mixtures, tied covariance with
 0.5 pooled-covariance shrinkage, Mel `fmax=4 kHz`, FFT 512, 25 ms frame, 10 ms
-hop, and at most 30 EM iterations. Recognition processes each file independently
-and does not use speaker IDs or other test utterances.
+hop, and at most 30 EM iterations. Silero `vad_region=primary` keeps the single
+speech interval with the strongest VAD confidence. Recognition processes each
+file independently and does not use speaker IDs or other test utterances.
 
-The latest single-model probe scored **80.87% (841/1040)** on speaker-separated
-5-fold CV for 6 states / 2 mixtures, with folds **79.33 / 66.35 / 86.06 / 84.62 / 87.98%**.
-This is CV used to select a configuration, not an independent test score.
-An older saved OOF reported 83.17% for the same nominal settings but could not
-be reproduced; see `results/best/analysis.md`.
+The primary-VAD ablation scored **85.67% (891/1040)** on speaker-separated
+5-fold CV, with folds **84.13 / 72.60 / 91.35 / 87.50 / 92.79%**. The earlier
+all-speech 9-config grid remains at `results/grid/20261211_154333_606476/` and
+scored 80.87% at 6 states / 2 mixtures. The primary-VAD result was selected on
+the same CV folds, so it is not an independent test score. Full config and OOF
+artifacts are kept under `ablation/results/primary_vad_7state_2mix/`.
 
 The codebase contains a single-model word-recognition path. The selected HMM
 produces the class score and the Viterbi state sequence for each utterance.
@@ -28,7 +30,7 @@ Run from the repository root:
 ```powershell
 .\.venv312\Scripts\python.exe -u -m B4.run grid `
   --config-json B4/configs/recommended.json `
-  --states 4 5 6 --mixes 1 2 3 `
+  --states 5 6 7 --mixes 1 2 3 `
   --topologies bakis_tempered --covariances tied `
   --folds 5 --n-iter 30
 ```
@@ -56,7 +58,7 @@ useful figures for the report.
 .\.venv312\Scripts\python.exe -u -m B4.run final `
   --train data/data_4/train --test data/data_4/test `
   --labels data/data_4/labels.csv `
-  --config-json B4/results/grid/<run-id>/best_config.json
+  --config-json B4/configs/recommended.json
 ```
 
 Final output is grouped under `B4/results/final/<run-id>/`. It includes

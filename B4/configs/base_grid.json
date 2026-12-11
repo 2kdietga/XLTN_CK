@@ -1,16 +1,19 @@
 {
   "n_features": 39,
-  "n_states": 5,
+  "n_states": 7,
   "n_mixes": 2,
   "n_fft": 512,
   "frame_ms": 25.0,
   "hop_ms": 10.0,
   "n_mels": 40,
   "delta_width": 5,
-  "covariance_type": "diag",
+  "fmax": 4000.0,
+  "covariance_type": "tied",
   "n_iter": 30,
   "tol": 0.001,
   "min_covar": 0.001,
+  "covariance_shrinkage": 0.5,
+  "pooled_covariance": true,
   "random_state": 42,
   "topology": "left-right",
   "ablation_mode": "bakis_tempered",
@@ -19,5 +22,6 @@
   "force_end_state": true,
   "use_scaler": false,
   "drop_c0": false,
-  "pre_emphasis": 0.0
+  "pre_emphasis": 0.0,
+  "vad_region": "primary"
 }
