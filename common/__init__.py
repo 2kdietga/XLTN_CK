@@ -8,6 +8,7 @@ from .audio import (
     load_audio,
     get_audio_info,
 )
+from .mfcc import extract_mfcc
 
 # Dataset loading and management
 from .dataset import (
@@ -44,7 +45,7 @@ __all__ = [
     "load_labels",
     "load_vowel_dataset",
     "load_word_dataset",
-    "export_csv",
+    "extract_mfcc",
 
     # Segmentation
     "SegmentationResult",
