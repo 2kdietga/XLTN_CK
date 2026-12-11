@@ -6,19 +6,21 @@ The active workflow uses **one GMM-HMM per word**. It predicts a label by
 comparing the word models, then runs Viterbi on the predicted word model for
 that utterance. There is one well-defined Viterbi path per audio file.
 
-`configs/recommended.json` selects the best tested single-model setting:
-39 MFCC/delta/delta-delta features, 7 states, 2 mixtures, tied covariance with
-0.5 pooled-covariance shrinkage, Mel `fmax=4 kHz`, FFT 512, 25 ms frame, 10 ms
-hop, and at most 30 EM iterations. Silero `vad_region=primary` keeps the single
-speech interval with the strongest VAD confidence. Recognition processes each
-file independently and does not use speaker IDs or other test utterances.
+`configs/recommended.json` uses 39 MFCC/delta/delta-delta features, 7 states,
+2 mixtures, tied covariance with 0.5 pooled-covariance shrinkage, Mel
+`fmax=4 kHz`, FFT 512, 25 ms frame, 10 ms hop, and at most 30 EM iterations.
+Silero `vad_region=primary` keeps the single speech interval with the strongest
+VAD confidence. Recognition processes each file independently and does not use
+speaker IDs or other test utterances.
 
-The primary-VAD ablation scored **85.67% (891/1040)** on speaker-separated
-5-fold CV, with folds **84.13 / 72.60 / 91.35 / 87.50 / 92.79%**. The earlier
-all-speech 9-config grid remains at `results/grid/20261211_154333_606476/` and
-scored 80.87% at 6 states / 2 mixtures. The primary-VAD result was selected on
-the same CV folds, so it is not an independent test score. Full config and OOF
-artifacts are kept under `ablation/results/primary_vad_7state_2mix/`.
+The latest 5-fold, speaker-separated grid result is **86.92% (904/1040)** at
+7 states / 3 mixtures; its artifacts are in
+`results/grid/20261211_164705_187034/`. It was selected from nine configurations
+on these same folds, so this is a model-selection CV score, not an independent
+test estimate. At the matched 6-state / 2-mixture setting, the primary-VAD run
+scored 85.67%, compared with 80.87% in the earlier all-region run. The latter
+artifacts were removed during cleanup, so that historical comparison cannot be
+reproduced from the current results folder alone.
 
 The codebase contains a single-model word-recognition path. The selected HMM
 produces the class score and the Viterbi state sequence for each utterance.
