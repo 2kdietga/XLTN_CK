@@ -159,6 +159,111 @@ def save_segmentation_info(records, split):
     )
 
 
+def plot_kmeans_clusters(
+    train_records, model, k, dim_x=2, dim_y=3
+):
+    """Vẽ các cụm khung MFCC của từng nguyên âm.
+
+    Gán cụm trên đủ 13 chiều, chỉ dùng hai chiều để hiển thị.
+    """
+    figure_dir = OUTPUT_DIR / "kmeans_figures"
+    figure_dir.mkdir(parents=True, exist_ok=True)
+
+    colors = plt.get_cmap("tab10")
+
+    for vowel in VOWELS:
+        # Các khung ổn định của cùng nguyên âm trong train.
+        frames = np.concatenate([
+            record["frames"]
+            for record in train_records
+            if record["label"] == vowel
+        ], axis=0)
+
+        centers = model[vowel]
+
+        if (
+            dim_x == dim_y
+            or not 0 <= dim_x < frames.shape[1]
+            or not 0 <= dim_y < frames.shape[1]
+        ):
+            raise ValueError("Cần chọn hai chiều MFCC khác nhau, hợp lệ.")
+
+        # Tìm tâm gần nhất trong không gian đầy đủ 13 chiều.
+        # Shape: (số khung, K, 13).
+        differences = (
+            frames[:, None, :] - centers[None, :, :]
+        )
+
+        squared_distances = np.sum(
+            differences ** 2, axis=2
+        )
+
+        cluster_labels = np.argmin(
+            squared_distances, axis=1
+        )
+
+        fig, ax = plt.subplots(figsize=(10, 7))
+
+        for cluster in range(k):
+            mask = cluster_labels == cluster
+            points = frames[mask]
+            color = colors(cluster % 10)
+
+            ax.scatter(
+                points[:, dim_x],
+                points[:, dim_y],
+                s=30,
+                color=color,
+                alpha=0.65,
+                edgecolors="white",
+                linewidths=0.3,
+                label=f"Cụm {cluster + 1}: {mask.sum()} khung",
+            )
+
+            # Tâm cụm có cùng màu, đánh dấu X lớn.
+            ax.scatter(
+                centers[cluster, dim_x],
+                centers[cluster, dim_y],
+                marker="X",
+                s=230,
+                color=color,
+                edgecolors="black",
+                linewidths=1.4,
+                zorder=5,
+            )
+
+        ax.set(
+            title=(
+                f"K-means nguyên âm /{vowel}/ — K={k}\n"
+                f"{len(frames)} vector khung MFCC từ tập train"
+            ),
+            xlabel=f"Giá trị hệ số C{dim_x}",
+            ylabel=f"Giá trị hệ số C{dim_y}",
+        )
+
+        ax.grid(alpha=0.2)
+        ax.legend(title="Cụm được gán trên 13 chiều")
+
+        fig.text(
+            0.5, 0.01,
+            "Chấm: một khung MFCC. Dấu X: tâm cụm.\n"
+            "Chỉ hiển thị hai hệ số; các cụm có thể chồng lấn "
+            "trên hình dù được gán bằng đủ 13 chiều.",
+            ha="center",
+            fontsize=10,
+        )
+
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
+
+        path = figure_dir / (
+            f"kmeans_{vowel}_k{k}_C{dim_x}_C{dim_y}.png"
+        )
+
+        fig.savefig(path, dpi=220, bbox_inches="tight")
+        plt.close(fig)
+
+        print(f"Đã lưu hình cụm: {path}")
+
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -200,6 +305,14 @@ def main():
     for k in K_VALUES:
         print(f"\nTraining K-means: K={k}")
         model = train_kmeans_model(train_records, k)
+        if k in (2, 5):
+            plot_kmeans_clusters(
+                train_records,
+                model,
+                k,
+                dim_x=2,
+                dim_y=3,
+            )
 
         accuracy, correct, matrix = evaluate(
             test_records, model, f"k{k}"
