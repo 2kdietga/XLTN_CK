@@ -217,6 +217,63 @@ def plot_comparison(comparison):
     plt.close(fig)
 
 
+def plot_standardized_mean_vectors(model):
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    colors = ["#E45756", "#F2A541", "#54A24B",
+              "#4C78A8", "#B279A2"]
+
+    for vowel, color in zip(VOWELS, colors):
+        vector = model[vowel][0]
+
+        ax.plot(
+            np.arange(len(vector)),
+            vector,
+            marker="o",
+            linewidth=2,
+            color=color,
+            label=f"/{vowel}/",
+        )
+
+    ax.set_xticks(
+        range(MFCC_PARAMS["n_mfcc"]),
+        labels=[
+            f"C{i}" for i in range(MFCC_PARAMS["n_mfcc"])
+        ],
+    )
+
+    ax.set(
+        title="5 vector MFCC trung bình sau chuẩn hóa",
+        xlabel="Hệ số MFCC",
+        ylabel="Giá trị trung bình sau chuẩn hóa (Z-score)",
+    )
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=1)
+    ax.grid(alpha=0.25)
+    ax.legend(ncol=5)
+
+    fig.tight_layout()
+    fig.savefig(
+        FINAL_DIR / "mfcc_5_vectors_standardized.png",
+        dpi=220,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+
+    # Lưu cả giá trị để đối chiếu với hình.
+    pd.DataFrame(
+        [model[vowel][0] for vowel in VOWELS],
+        index=VOWELS,
+        columns=[
+            f"C{i}" for i in range(MFCC_PARAMS["n_mfcc"])
+        ],
+    ).to_csv(
+        FINAL_DIR / "mfcc_5_vectors_standardized.csv",
+        index_label="vowel",
+        encoding="utf-8-sig",
+    )
+
+
 def main():
     FINAL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -271,6 +328,10 @@ def main():
 
             if k == 1:
                 model = train_mean_model(train_part)
+
+                if method == "standardized":
+                    plot_standardized_mean_vectors(model)
+
             else:
                 model = train_kmeans_model(train_part, k)
 
