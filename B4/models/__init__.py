@@ -1,0 +1,11 @@
+from .gmm_hmm import WordHMM
+from .ablation_bakis_hmm import AblationWordHMM
+
+
+def model_class(config):
+    if config.ablation_mode == 'bakis_tempered':
+        return AblationWordHMM
+    return WordHMM
+
+
+__all__ = ['WordHMM', 'AblationWordHMM', 'model_class']

@@ -1,2 +1,0 @@
-n_features,n_fft,frame_ms,hop_ms,n_states,n_mixes,topology,covariance_type,status,mean_accuracy,std_accuracy,fold_scores
-39,512,25.0,10.0,5,2,left-right,diag,ok,0.6846153846153846,0.10416617356885262,"[0.721154, 0.485577, 0.716346, 0.706731, 0.793269]"

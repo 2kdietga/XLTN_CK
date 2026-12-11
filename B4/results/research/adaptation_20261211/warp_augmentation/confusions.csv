@@ -1,0 +1,189 @@
+true_label,predicted_label,count
+Mục,Một,8
+A,O,4
+Không,Xong,4
+Đầu,Đúng,4
+Đọc,Đúng,4
+Lưu,Lui,3
+Sáu,Xong,3
+Lặp,Đúng,3
+Kế,Về,3
+Chậm,Đúng,3
+Dừng,Đúng,3
+Chủ,Đúng,3
+Về,Hủy,3
+Tới,Thổ địa,3
+Tăng,Xong,3
+Tám,Xong,3
+Lặp,Lại,2
+Lại,Đúng,2
+O,To,2
+Ngày,Chạy,2
+Cuối,Thổ địa,2
+I,Chín,2
+Giảm,Lại,2
+Giúp,Đúng,2
+Chậm,Trước,2
+Giảm,Chậm,2
+Bài,Bảy,2
+Tiếp,I,2
+Tải,Lại,2
+U,Bốn,2
+Ngừng,Đúng,2
+Một,Mục,2
+Năm,Đúng,2
+Sai,Xóa,2
+Tiếp,Giúp,2
+Mục,Đúng,2
+Trước,Thổ địa,2
+To,Có,2
+U,Cuối,2
+Về,Kế,2
+To,O,2
+Chậm,Giúp,1
+Chậm,Xong,1
+Ba,A,1
+Bảy,Hủy,1
+Bài,Tải,1
+Bảy,Ngày,1
+Bảy,Thổ địa,1
+Bốn,Cuối,1
+Bốn,Một,1
+Bảy,Tới,1
+Bảy,Đúng,1
+Chín,Lui,1
+Ba,Bài,1
+Ba,Ngừng,1
+Ba,Lại,1
+Ba,Xóa,1
+Bài,Thổ địa,1
+A,Sai,1
+A,Lại,1
+Hủy,Thổ địa,1
+Hủy,Lui,1
+Hủy,Cuối,1
+Hai,Thổ địa,1
+Hai,Ngày,1
+Hai,Sai,1
+Hai,Bảy,1
+Hai,Bài,1
+Giảm,Đúng,1
+Giờ,Sai,1
+Giờ,I,1
+Giờ,Dừng,1
+Giảm,Nhanh,1
+Giảm,Xong,1
+E,Về,1
+E,Ngày,1
+Có,Mục,1
+Chủ,Thổ địa,1
+E,Chạy,1
+E,Lại,1
+Dừng,Xong,1
+Dừng,Chín,1
+Dừng,Giúp,1
+Dừng,Ngừng,1
+Có,O,1
+Chín,I,1
+Chín,Đúng,1
+Chạy,Trước,1
+Chậm,Dừng,1
+Chậm,Chạy,1
+Lưu,Đúng,1
+Kế,Chín,1
+Một,Đúng,1
+Một,Nhanh,1
+Lặp,Vào,1
+Một,Bốn,1
+Lặp,Nhỏ,1
+Lại,Chạy,1
+Lại,Xóa,1
+Ngày,I,1
+Ngừng,Dừng,1
+Ngừng,Lui,1
+Nhanh,Chậm,1
+Nhanh,Dừng,1
+Ngày,Thổ địa,1
+Ngày,Đúng,1
+Ngừng,Bốn,1
+Ngày,Lại,1
+Nhỏ,Không,1
+Lưu,Giờ,1
+Lui,Thổ địa,1
+Kế,Tiếp,1
+Kế,Hủy,1
+Lại,Thổ địa,1
+Lại,Bài,1
+Lại,Bảy,1
+Lặp,Lui,1
+Không,Đúng,1
+Kế,I,1
+I,Hủy,1
+Không,Có,1
+Không,Một,1
+I,Đúng,1
+I,Lui,1
+Tiếp,Chín,1
+Thổ địa,Hủy,1
+Sáu,Vào,1
+Sáu,Thổ địa,1
+Sai,Thổ địa,1
+Sai,Xong,1
+O,Có,1
+O,Một,1
+Năm,Ngừng,1
+Nhỏ,Đúng,1
+Năm,Nhanh,1
+Năm,Nhỏ,1
+Nhanh,Ngừng,1
+Nhanh,Thổ địa,1
+Nhanh,Đúng,1
+Tiếp,Tươi,1
+Tám,Sáu,1
+Tám,O,1
+Tám,Tới,1
+Tám,Thổ địa,1
+Tám,Xóa,1
+Tám,Đúng,1
+Tăng,Lại,1
+Tám,Vào,1
+To,Không,1
+To,Vào,1
+To,Xong,1
+Trước,Giúp,1
+Trước,Vào,1
+Tám,A,1
+To,Bốn,1
+Tiếp,Kế,1
+Tải,Bảy,1
+Tươi,Đúng,1
+Tươi,Thổ địa,1
+Tươi,Lui,1
+Tươi,Cuối,1
+Tăng,Tới,1
+Tăng,Tám,1
+Tăng,Năm,1
+Tới,Tươi,1
+Tới,Đúng,1
+U,Ngừng,1
+Vào,Ba,1
+Vào,Ngừng,1
+Vào,Một,1
+Tới,Sai,1
+Tới,Lui,1
+Vào,Nhỏ,1
+Vào,Đúng,1
+Về,Lui,1
+Về,Tiếp,1
+Xóa,Sáu,1
+Xóa,Thổ địa,1
+Xong,Sáu,1
+Xong,Thổ địa,1
+Đầu,Lưu,1
+Xóa,Đúng,1
+Đọc,Không,1
+Đầu,Sáu,1
+Đọc,Lại,1
+Đọc,Lặp,1
+Đọc,Xong,1
+Đọc,Đầu,1
