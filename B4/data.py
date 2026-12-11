@@ -27,22 +27,14 @@ def extract_speech(path, config=None):
         threshold=config.vad_threshold, pad_ms=config.vad_pad_ms,
         region=config.vad_region)
     segment = process_b4_word(path, **options)
+    if config is not None and config.denoise_strength:
+        from .features.denoise import denoise_segment
+        return denoise_segment(segment, config.denoise_strength), segment.sample_rate
     return segment.audio, segment.sample_rate
 
 
 def build_features(df, config):
     """Build MFCC + delta features after B4 Silero trimming."""
-    if config.ensemble:
-        from dataclasses import replace
-        pipelines = {(normalization, factor): FeaturePipeline(replace(
-            config, ensemble=False, normalization=normalization, vtln_factor=factor))
-            for normalization in ('none', 'cmvn') for factor in (0.9, 1.0, 1.1)}
-        features = []
-        for row in df.itertuples(index=False):
-            speech, sr = extract_speech(row.path, config)
-            features.append({key: pipeline.transform(speech, sr)
-                             for key, pipeline in pipelines.items()})
-        return features
     pipeline = FeaturePipeline(config)
     features = []
     for row in df.itertuples(index=False):
@@ -53,11 +45,12 @@ def build_features(df, config):
 
 def feature_key(config, df):
     """Key raw feature cache by recordings and all feature extraction options."""
-    return (tuple(str(path) for path in df['path']), 16000, config.ensemble,
+    return (tuple(str(path) for path in df['path']), 16000,
             config.n_features, config.frame_ms, config.hop_ms, config.n_fft,
-            config.n_mels, config.pre_emphasis, config.drop_c0,
+            config.n_mels, config.fmax, config.pre_emphasis, config.drop_c0,
             config.delta_width, config.normalization, config.cmn_strength,
-            config.vad_threshold, config.vad_pad_ms, config.vad_region, config.vtln_factor)
+            config.vad_threshold, config.vad_pad_ms, config.vad_region, config.vtln_factor,
+            config.denoise_strength)
 
 
 def scale_sequences(train, other, enabled):

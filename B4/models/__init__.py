@@ -3,9 +3,6 @@ from .ablation_bakis_hmm import AblationWordHMM
 
 
 def model_class(config):
-    if config.ensemble:
-        from .ensemble import EnsembleWordHMM
-        return EnsembleWordHMM
     if config.voice_branches:
         from .voice_branches import VoiceBranchWordHMM
         return VoiceBranchWordHMM

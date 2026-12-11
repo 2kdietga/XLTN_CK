@@ -1,11 +1,13 @@
 {
-  "ensemble": true,
   "n_features": 39,
+  "n_states": 6,
+  "n_mixes": 2,
+  "covariance_type": "tied",
+  "pooled_covariance": true,
+  "covariance_shrinkage": 0.5,
+  "fmax": 4000.0,
   "n_fft": 512,
   "frame_ms": 25.0,
   "hop_ms": 10.0,
-  "n_states": 3,
-  "n_mixes": 2,
-  "covariance_type": "tied",
   "n_iter": 30
 }

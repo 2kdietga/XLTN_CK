@@ -56,8 +56,8 @@ def evaluate_cv(df, config, n_splits=5, folds=None, predictions=False,
             fit_options['speakers'] = np.tile(speakers, 3 if config.warp_augmentation else 1)
         model = model_factory(config).fit(train_seq, targets, **fit_options)
         correct = 0
-        for i, sequence in zip(val_idx, val_seq):
-            likelihoods = model.score_one(sequence)
+        batch_scores = model.score_many(val_seq) if hasattr(model, 'score_many') else map(model.score_one, val_seq)
+        for i, likelihoods in zip(val_idx, batch_scores):
             values = np.asarray(list(likelihoods.values()), dtype=float)
             if not np.isfinite(values).all():
                 raise ValueError(f'Non-finite HMM scores in fold {fold_number}')

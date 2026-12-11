@@ -16,8 +16,8 @@ def candidates():
     base = Config(n_states=3, n_mixes=2, covariance_type='tied', n_iter=30)
     return {
         'baseline': base,
-        'single_best': replace(base, warp_augmentation=True),
-        'recommended': replace(base, ensemble=True),
+        'single_best': Config(**json.loads((Path(__file__).parent / 'configs' / 'single_best.json').read_text())),
+        'recommended': Config(**json.loads((Path(__file__).parent / 'configs' / 'recommended.json').read_text())),
     }
 
 

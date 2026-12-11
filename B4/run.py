@@ -39,7 +39,8 @@ def main():
     grid = sub.add_parser('grid', help='Search nStates and nMixes with speaker-separated CV')
     grid.add_argument('--train', default=DEFAULT_TRAIN)
     grid.add_argument('--labels', default=DEFAULT_LABELS)
-    grid.add_argument('--config-json', help='Optional B4 base configuration JSON')
+    grid.add_argument('--config-json', default='B4/configs/recommended.json',
+                      help='Single-GMM-HMM base configuration JSON')
     grid.add_argument('--out', default='B4/results/grid')
     grid.add_argument('--states', nargs='+', type=int, default=[3, 4, 5])
     grid.add_argument('--mixes', nargs='+', type=int, default=[1, 2, 3])
@@ -63,7 +64,6 @@ def main():
     report.add_argument('--train', default=DEFAULT_TRAIN)
     report.add_argument('--labels', default=DEFAULT_LABELS)
     report.add_argument('--config-json', default='B4/configs/recommended.json')
-    report.add_argument('--reuse-oof', help='Validate and combine saved complete ensemble member OOF scores')
     report.add_argument('--out', default='B4/results/cv_diagnostics')
     report.add_argument('--folds', type=int, default=5)
 
@@ -75,9 +75,9 @@ def main():
             parser.error('--states must contain positive integers')
         if not args.mixes or any(value < 1 or value > 3 for value in args.mixes):
             parser.error('--mixes values must be 1, 2, or 3')
-        base = _read_config(args.config_json) if args.config_json else Config()
-        if base.ensemble:
-            parser.error('The fixed ensemble is evaluated with cv-report, not grid search')
+        base = _read_config(args.config_json)
+        if base.n_features != 39 or base.drop_c0:
+            parser.error('B4 grid requires 39 MFCC/delta/delta-delta dimensions')
         overrides = {}
         if args.n_iter is not None:
             overrides['n_iter'] = args.n_iter
@@ -97,10 +97,15 @@ def main():
         config_values = {}
         for item in fields(Config):
             value = best[item.name]
+            if item.default is None and pd.isna(value):
+                value = None
             config_values[item.name] = value.item() if hasattr(value, 'item') else value
         selected = Config(**config_values)
         _write_config(out / 'best_config.json', selected)
-        print(results.head(10).to_string(index=False))
+        summary_columns = ['n_states', 'n_mixes', 'searched_topology',
+                           'covariance_type', 'mean_accuracy', 'std_accuracy']
+        results[summary_columns].to_csv(out / 'grid_summary.csv', index=False)
+        print(results[summary_columns].head(10).to_string(index=False))
         print(f'Best config: {out / "best_config.json"}')
         print(f'Grid output: {out}')
     elif args.command == 'final':
@@ -119,7 +124,7 @@ def main():
         out = _timestamped(args.out)
         _write_config(out / 'config.json', config)
         predictions = cross_validation_report(
-            train, config, out, n_splits=args.folds, reuse_oof=args.reuse_oof)
+            train, config, out, n_splits=args.folds)
         print(f'OOF accuracy: {predictions.correct.mean():.2%} '
               f'({predictions.correct.sum()}/{len(predictions)})')
         print(f'CV report: {out}')

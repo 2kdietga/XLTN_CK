@@ -13,6 +13,7 @@ class Config:
     frame_ms: float = 25.0
     hop_ms: float = 10.0
     n_mels: int = 40
+    fmax: float | None = None
     delta_width: int = 5
     covariance_type: str = 'diag'
     n_iter: int = 30
@@ -21,7 +22,6 @@ class Config:
     covariance_shrinkage: float = 0.0
     voice_branches: bool = False
     pooled_covariance: bool = False
-    ensemble: bool = False
     random_state: int = 42
     topology: str = 'left-right'
     ablation_mode: str = 'bakis_tempered'
@@ -40,11 +40,13 @@ class Config:
     vad_threshold: float = 0.20
     vad_pad_ms: float = 40.0
     vad_region: str = 'all'
+    denoise_strength: float = 0.0
 
     def __post_init__(self):
-        if self.ensemble and (self.n_features != 39 or self.use_scaler or self.drop_c0 or self.vtln
-                              or self.warp_augmentation or self.voice_branches):
-            raise ValueError('Ensemble owns its member transforms; do not enable outer transforms')
+        if self.fmax is not None and (not math.isfinite(self.fmax) or not 0 < self.fmax <= 8000):
+            raise ValueError('fmax must be in (0, 8000] for 16 kHz audio')
+        if not math.isfinite(self.denoise_strength) or not 0 <= self.denoise_strength <= 2:
+            raise ValueError('denoise_strength must be in [0, 2]')
         if self.voice_branches and self.ablation_mode != 'bakis_tempered':
             raise ValueError('Voice branches currently require bakis_tempered')
         if not 0 <= self.covariance_shrinkage <= 1:
