@@ -51,7 +51,8 @@ def plot_viterbi(speech, sample_rate, states, prediction, config, path):
                 ylim=(-.3, config.n_states - .7))
     axes[1].grid(axis='x', alpha=.3)
     fig.suptitle(f'True: {prediction.true_label}; predicted: {prediction.predicted_label}; '
-                 f'{"correct" if prediction.correct else "incorrect"}')
+                 f'{"correct" if prediction.correct else "incorrect"}'
+                 + ('\nViterbi: warp_augmentation member' if config.ensemble else ''))
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)

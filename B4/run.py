@@ -46,52 +46,49 @@ def main():
     grid.add_argument('--topologies', nargs='+',
                       choices=['left-right', 'ergodic', 'bakis_tempered'],
                       default=['bakis_tempered'])
-    grid.add_argument('--covariances', nargs='+', choices=['diag', 'tied'], default=['diag'])
+    grid.add_argument('--covariances', nargs='+', choices=['diag', 'tied'], default=None)
     grid.add_argument('--folds', type=int, default=5)
-    grid.add_argument('--n-iter', type=int, default=30)
-    grid.add_argument('--seed', type=int, default=42)
-    grid.add_argument('--use-scaler', action='store_true')
-    grid.add_argument('--drop-c0', action='store_true')
-    grid.add_argument('--pre-emphasis', type=float, default=0.0)
+    grid.add_argument('--n-iter', type=int, default=None)
+    grid.add_argument('--seed', type=int, default=None)
 
     final = sub.add_parser('final', help='Fit selected B4 config and score supplied test files')
     final.add_argument('--train', default=DEFAULT_TRAIN)
     final.add_argument('--test', required=True)
     final.add_argument('--labels', default=DEFAULT_LABELS)
-    final.add_argument('--config-json', required=True)
+    final.add_argument('--config-json', default='B4/configs/recommended.json')
     final.add_argument('--out', default='B4/results/final')
     final.add_argument('--seed', type=int, default=42)
 
     report = sub.add_parser('cv-report', help='Write out-of-fold errors for a saved B4 config')
     report.add_argument('--train', default=DEFAULT_TRAIN)
     report.add_argument('--labels', default=DEFAULT_LABELS)
-    report.add_argument('--config-json', required=True)
+    report.add_argument('--config-json', default='B4/configs/recommended.json')
+    report.add_argument('--reuse-oof', help='Validate and combine saved complete ensemble member OOF scores')
     report.add_argument('--out', default='B4/results/cv_diagnostics')
     report.add_argument('--folds', type=int, default=5)
 
     args = parser.parse_args()
     if args.command == 'grid':
-        if args.folds < 2 or args.n_iter < 1:
+        if args.folds < 2 or (args.n_iter is not None and args.n_iter < 1):
             parser.error('--folds must be >= 2 and --n-iter must be positive')
         if not args.states or any(value < 1 for value in args.states):
             parser.error('--states must contain positive integers')
         if not args.mixes or any(value < 1 or value > 3 for value in args.mixes):
             parser.error('--mixes values must be 1, 2, or 3')
         base = _read_config(args.config_json) if args.config_json else Config()
-        if args.config_json:
-            # CLI runtime controls remain explicit and do not silently replace
-            # feature choices stored in a preset.
-            base = Config(**{**base.to_dict(), 'n_iter': args.n_iter,
-                             'random_state': args.seed})
-        else:
-            base = Config(n_iter=args.n_iter, random_state=args.seed,
-                          use_scaler=args.use_scaler, drop_c0=args.drop_c0,
-                          pre_emphasis=args.pre_emphasis)
+        if base.ensemble:
+            parser.error('The fixed ensemble is evaluated with cv-report, not grid search')
+        overrides = {}
+        if args.n_iter is not None:
+            overrides['n_iter'] = args.n_iter
+        if args.seed is not None:
+            overrides['random_state'] = args.seed
+        base = Config(**{**base.to_dict(), **overrides})
         train = load_word_metadata(args.train, args.labels)
         out = _timestamped(args.out)
         results = grid_search(
             train, base, args.states, args.mixes, args.topologies,
-            args.covariances, n_splits=args.folds,
+            args.covariances or [base.covariance_type], n_splits=args.folds,
             output=out / 'grid_results.csv')
         results.to_csv(out / 'grid_ranking.csv', index=False)
         if results.empty:
@@ -111,6 +108,7 @@ def main():
         test = load_word_metadata(args.test, args.labels)
         config = _read_config(args.config_json)
         out = _timestamped(args.out)
+        _write_config(out / 'config.json', config)
         predictions = evaluate_test(train, test, config, out, seed=args.seed)
         print(f'Test accuracy: {predictions.correct.mean():.2%} '
               f'({predictions.correct.sum()}/{len(predictions)})')
@@ -119,8 +117,9 @@ def main():
         train = load_word_metadata(args.train, args.labels)
         config = _read_config(args.config_json)
         out = _timestamped(args.out)
+        _write_config(out / 'config.json', config)
         predictions = cross_validation_report(
-            train, config, out, n_splits=args.folds)
+            train, config, out, n_splits=args.folds, reuse_oof=args.reuse_oof)
         print(f'OOF accuracy: {predictions.correct.mean():.2%} '
               f'({predictions.correct.sum()}/{len(predictions)})')
         print(f'CV report: {out}')

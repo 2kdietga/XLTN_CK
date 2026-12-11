@@ -1,0 +1,23 @@
+{
+  "method": "reuse_complete_oof_scores",
+  "sources": [
+    {
+      "name": "warp_augmentation",
+      "path": "D:\\xltn\\cuoiky\\XLTN_CK\\B4\\results\\research\\adaptation_20261211\\warp_augmentation\\oof_predictions.csv",
+      "sha256": "5a5184962c01cc257133f6dbfc72fbc0a21d6343676c71d44b9b510f29faa01e",
+      "config_sha256": "b150a6ab1c122a2fb629916b7ba2be2db63e5de3b0dea4cb76ff70140031220c"
+    },
+    {
+      "name": "pooled_states5",
+      "path": "D:\\xltn\\cuoiky\\XLTN_CK\\B4\\results\\research\\adaptation_20261211\\pooled_states5\\oof_predictions.csv",
+      "sha256": "87ae5b9397e8960e244e136fe29c3d124178bdd33775ffb49233c5ec8212be18",
+      "config_sha256": "1e815fe820bff6fb5a02c03838848b5a261f9e0af84d9f5cb570b6c969b03fc1"
+    },
+    {
+      "name": "warp_cmvn",
+      "path": "D:\\xltn\\cuoiky\\XLTN_CK\\B4\\results\\research\\adaptation_20261211\\warp_cmvn\\oof_predictions.csv",
+      "sha256": "17bf58d0691ca2a98609e45105be99744e721cd78ca356707df6567902625312",
+      "config_sha256": "9777f0602bbb3cd2fc9fb4027998e0461a0d0683b9495822257a2ad40bc3da8a"
+    }
+  ]
+}

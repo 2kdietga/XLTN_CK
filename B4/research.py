@@ -16,15 +16,8 @@ def candidates():
     base = Config(n_states=3, n_mixes=2, covariance_type='tied', n_iter=30)
     return {
         'baseline': base,
-        'vtln': replace(base, vtln=True),
-        'warp_augmentation': replace(base, warp_augmentation=True),
-        'c0': replace(base, normalization='c0'),
-        'cmn_half': replace(base, normalization='cmn', cmn_strength=0.5),
-        'cmn': replace(base, normalization='cmn'),
-        'cmvn': replace(base, normalization='cmvn'),
-        'preemphasis': replace(base, pre_emphasis=0.97),
-        'primary_vad': replace(base, vad_region='primary'),
-        'forward': replace(base, score_mode='forward'),
+        'single_best': replace(base, warp_augmentation=True),
+        'recommended': replace(base, ensemble=True),
     }
 
 
@@ -49,10 +42,12 @@ def run(names, out, seed=42):
         directory.mkdir(exist_ok=True)
         config_json = json.dumps(config.to_dict(), indent=2)
         if (directory / 'metrics.json').exists():
-            if (directory / 'config.json').read_text(encoding='utf-8') != config_json:
+            saved = Config(**json.loads((directory / 'config.json').read_text(encoding='utf-8')))
+            if saved != config:
                 raise ValueError(f'Refusing to overwrite different experiment {directory}')
-            print(f'{name}: already completed', flush=True)
-            continue
+            if json.loads((directory / 'metrics.json').read_text())['status'] == 'ok':
+                print(f'{name}: already completed', flush=True)
+                continue
         (directory / 'config.json').write_text(config_json, encoding='utf-8')
         print(f'{name}: FULL 5 folds, 1040 files, max {config.n_iter} EM iterations', flush=True)
         start = perf_counter()
@@ -84,7 +79,7 @@ def run(names, out, seed=42):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--experiments', nargs='+', choices=list(candidates()), default=['baseline'])
+    parser.add_argument('--experiments', nargs='+', choices=list(candidates()), default=['recommended'])
     parser.add_argument('--out', default='B4/results/research/gmm_hmm_20261211')
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()

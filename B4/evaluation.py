@@ -7,6 +7,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix
+from threadpoolctl import threadpool_limits
 
 from .data import build_features, extract_speech, scale_sequences
 from .models import model_class
@@ -40,6 +41,7 @@ def _write_confusion(predictions, labels, out, prefix=''):
     plot_confusion(matrix, labels, out / f'{name}.png')
 
 
+@threadpool_limits.wrap(limits=1)
 def evaluate_test(train, test, config, out, seed=42):
     """Fit on all supplied training speakers and evaluate the held-out set."""
     out = Path(out)
@@ -57,7 +59,11 @@ def evaluate_test(train, test, config, out, seed=42):
             combined.label.to_numpy(), config)
     train_seq, test_seq, scaler = scale_sequences(
         train_seq, test_seq, config.use_scaler)
-    model = model_class(config)(config).fit(train_seq, targets)
+    fit_options = {}
+    if config.voice_branches:
+        fit_options['speakers'] = np.tile(train.speaker.to_numpy(),
+                                         3 if config.warp_augmentation else 1)
+    model = model_class(config)(config).fit(train_seq, targets, **fit_options)
     joblib.dump({'config': config, 'model': model, 'scaler': scaler, 'vtln_selector': selector},
                 out / 'model.joblib')
 
@@ -93,6 +99,7 @@ def evaluate_test(train, test, config, out, seed=42):
         plot_viterbi(speech, sr, states, prediction, config,
                      vdir / f'sample_{number:02d}.png')
         sample_rows.append({'path': prediction.path,
+                            'viterbi_member': 'warp_augmentation' if config.ensemble else None,
                             'true_label': prediction.true_label,
                             'predicted_label': prediction.predicted_label,
                             'correct': bool(prediction.correct),
@@ -102,13 +109,20 @@ def evaluate_test(train, test, config, out, seed=42):
     return predictions
 
 
-def cross_validation_report(train, config, out, n_splits=5):
+def cross_validation_report(train, config, out, n_splits=5, reuse_oof=None):
     """Export OOF predictions, word errors, and confusion matrix."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     from .training.cross_validation import evaluate_cv
-    result = evaluate_cv(train, config, n_splits=n_splits, predictions=True)
-    predictions = result['predictions']
+    if reuse_oof is not None:
+        from .training.ensemble_oof import reuse_ensemble_oof
+        predictions, sources = reuse_ensemble_oof(train, config, reuse_oof, n_splits)
+        save_json(out / 'oof_provenance.json', {'method': 'reuse_complete_oof_scores',
+                                              'sources': sources})
+    else:
+        result = evaluate_cv(train, config, n_splits=n_splits, predictions=True,
+                             on_fold=lambda n, acc: print(f'Fold {n}/{n_splits}: {acc:.2%}', flush=True))
+        predictions = result['predictions']
     predictions.to_csv(out / 'oof_predictions.csv', index=False)
     labels_sorted = sorted(train.label.unique())
     _write_confusion(predictions, labels_sorted, out, prefix='oof_')

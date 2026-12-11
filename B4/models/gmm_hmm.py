@@ -57,6 +57,7 @@ class WordHMM:
                 raise ValueError(f'No training samples for {label}')
             lengths = [len(x) for x in parts]
             model = self._new_model()
+            model.covariance_shrinkage = self.config.covariance_shrinkage
             model.fit(np.concatenate(parts, axis=0), lengths)
             self.models[label] = model
         return self

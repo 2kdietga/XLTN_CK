@@ -18,6 +18,10 @@ class Config:
     n_iter: int = 30
     tol: float = 1e-3
     min_covar: float = 1e-3
+    covariance_shrinkage: float = 0.0
+    voice_branches: bool = False
+    pooled_covariance: bool = False
+    ensemble: bool = False
     random_state: int = 42
     topology: str = 'left-right'
     ablation_mode: str = 'bakis_tempered'
@@ -38,6 +42,13 @@ class Config:
     vad_region: str = 'all'
 
     def __post_init__(self):
+        if self.ensemble and (self.n_features != 39 or self.use_scaler or self.drop_c0 or self.vtln
+                              or self.warp_augmentation or self.voice_branches):
+            raise ValueError('Ensemble owns its member transforms; do not enable outer transforms')
+        if self.voice_branches and self.ablation_mode != 'bakis_tempered':
+            raise ValueError('Voice branches currently require bakis_tempered')
+        if not 0 <= self.covariance_shrinkage <= 1:
+            raise ValueError('covariance_shrinkage must be in [0, 1]')
         if not 0.8 <= self.vtln_factor <= 1.2:
             raise ValueError('vtln_factor must be in [0.8, 1.2]')
         if self.normalization not in ('none', 'cmn', 'cmvn', 'c0'):

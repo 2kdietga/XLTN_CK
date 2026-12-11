@@ -12,7 +12,7 @@ class AblationBakisHMM:
         self.config = config
         self.model = None
 
-    def fit(self, sequences):
+    def fit(self, sequences, covariance_target=None):
         c = self.config
         parts = [np.asarray(seq, dtype=np.float64) for seq in sequences]
         if not parts or any(seq.ndim != 2 or len(seq) == 0 for seq in parts):
@@ -93,6 +93,8 @@ class AblationBakisHMM:
                 model.transmat_[state, state + 1] = p_leave
         model.transmat_[-1, -1] = 1.0
         model.means_, model.covars_, model.weights_ = means, covars, weights
+        model.covariance_shrinkage = c.covariance_shrinkage
+        model.covariance_target = covariance_target
         model.fit(np.concatenate(parts), [len(seq) for seq in parts])
         self.model = model
         return self
@@ -145,9 +147,28 @@ class AblationWordHMM:
 
     def fit(self, sequences, labels):
         self.models = {}
+        covariance_target = None
+        if self.config.pooled_covariance:
+            if self.config.covariance_type != 'tied':
+                raise ValueError('Pooled covariance currently requires tied covariance')
+            dimension = sequences[0].shape[1]
+            scatter = np.zeros((self.config.n_states, dimension, dimension))
+            counts = np.zeros(self.config.n_states)
+            # Pool within-word/state residuals, not word means. All inputs here
+            # belong to the training fold; validation cannot affect the target.
+            for label in sorted(set(labels)):
+                parts = [np.array_split(seq, self.config.n_states)
+                         for seq, target in zip(sequences, labels) if target == label]
+                for state in range(self.config.n_states):
+                    frames = np.concatenate([part[state] for part in parts])
+                    residual = frames - frames.mean(axis=0)
+                    scatter[state] += residual.T @ residual
+                    counts[state] += len(frames)
+            covariance_target = scatter / counts[:, None, None]
+            covariance_target += self.config.min_covar * np.eye(dimension)
         for label in sorted(set(labels)):
             parts = [seq for seq, target in zip(sequences, labels) if target == label]
-            self.models[label] = AblationBakisHMM(self.config).fit(parts)
+            self.models[label] = AblationBakisHMM(self.config).fit(parts, covariance_target)
         return self
 
     def score_one(self, sequence):

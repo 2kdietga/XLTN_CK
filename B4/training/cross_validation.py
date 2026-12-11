@@ -50,7 +50,11 @@ def evaluate_cv(df, config, n_splits=5, folds=None, predictions=False,
             train_seq,val_seq,targets,_ = prepare_fold(bank,train_idx,val_idx,labels,config)
         train_seq, val_seq, _ = scale_sequences(train_seq,val_seq,config.use_scaler)
         model_factory = model_class(config)
-        model = model_factory(config).fit(train_seq, targets)
+        fit_options = {}
+        if config.voice_branches:
+            speakers = df.iloc[train_idx].speaker.to_numpy()
+            fit_options['speakers'] = np.tile(speakers, 3 if config.warp_augmentation else 1)
+        model = model_factory(config).fit(train_seq, targets, **fit_options)
         correct = 0
         for i, sequence in zip(val_idx, val_seq):
             likelihoods = model.score_one(sequence)
