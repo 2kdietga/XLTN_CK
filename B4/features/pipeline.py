@@ -8,7 +8,7 @@ class FeaturePipeline:
         self.config = config
         self.extractor = MFCCExtractor(n_mfcc=13, frame_ms=config.frame_ms,
                                        hop_ms=config.hop_ms, n_fft=config.n_fft,
-                                       n_mels=config.n_mels, warp=config.vtln_factor)
+                                       n_mels=config.n_mels, warp=config.vtln_factor, fmax=config.fmax)
         self.delta = DeltaFeatures(config.n_features, config.delta_width)
 
     def transform(self, signal, sample_rate):

@@ -11,7 +11,6 @@ from threadpoolctl import threadpool_limits
 
 from .data import build_features, extract_speech, scale_sequences
 from .models import model_class
-from .training.cross_validation import folds_for
 from .visualization import plot_confusion, plot_em, plot_viterbi
 
 
@@ -69,8 +68,8 @@ def evaluate_test(train, test, config, out, seed=42):
 
     labels = sorted(train.label.unique())
     rows = []
-    for row, sequence in zip(test.itertuples(index=False), test_seq):
-        scores = model.score_one(sequence)
+    batch_scores = model.score_many(test_seq) if hasattr(model, 'score_many') else map(model.score_one, test_seq)
+    for row, scores in zip(test.itertuples(index=False), batch_scores):
         values = np.asarray(list(scores.values()), dtype=float)
         if not np.isfinite(values).all():
             raise ValueError(f'Non-finite HMM scores for {row.path}')
@@ -86,7 +85,22 @@ def evaluate_test(train, test, config, out, seed=42):
 
     history = model.convergence()
     save_json(out / 'em_history.json', history)
-    plot_em(history, out / 'em_convergence.png')
+    # Store the decoded path for every test utterance. The assignment figure
+    # requirement is met by plotting five random examples below.
+    all_paths = []
+    for index, prediction in predictions.iterrows():
+        logp, states = model.viterbi(test_seq[index], prediction.predicted_label)
+        all_paths.append({'path': prediction.path,
+                          'speaker': prediction.speaker,
+                          'true_label': prediction.true_label,
+                          'predicted_label': prediction.predicted_label,
+                          'correct': bool(prediction.correct),
+                          'log_probability': float(logp),
+                          'frames': len(states),
+                          'states': json.dumps(np.asarray(states, dtype=int).tolist())})
+    pd.DataFrame(all_paths).to_csv(out / 'viterbi_state_paths.csv', index=False,
+                                   encoding='utf-8-sig')
+
     rng = np.random.default_rng(seed)
     chosen = rng.choice(len(test), size=min(5, len(test)), replace=False)
     sample_rows, vdir = [], out / 'viterbi'
@@ -94,12 +108,13 @@ def evaluate_test(train, test, config, out, seed=42):
     for number, index in enumerate(chosen, 1):
         prediction = predictions.iloc[int(index)]
         sequence = test_seq[int(index)]
-        logp, states = model.viterbi(sequence, prediction.predicted_label)
+        path_row = all_paths[int(index)]
+        states = np.asarray(json.loads(path_row['states']), dtype=int)
+        logp = path_row['log_probability']
         speech, sr = extract_speech(prediction.path, config)
         plot_viterbi(speech, sr, states, prediction, config,
                      vdir / f'sample_{number:02d}.png')
         sample_rows.append({'path': prediction.path,
-                            'viterbi_member': 'warp_augmentation' if config.ensemble else None,
                             'true_label': prediction.true_label,
                             'predicted_label': prediction.predicted_label,
                             'correct': bool(prediction.correct),
@@ -109,20 +124,14 @@ def evaluate_test(train, test, config, out, seed=42):
     return predictions
 
 
-def cross_validation_report(train, config, out, n_splits=5, reuse_oof=None):
+def cross_validation_report(train, config, out, n_splits=5):
     """Export OOF predictions, word errors, and confusion matrix."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     from .training.cross_validation import evaluate_cv
-    if reuse_oof is not None:
-        from .training.ensemble_oof import reuse_ensemble_oof
-        predictions, sources = reuse_ensemble_oof(train, config, reuse_oof, n_splits)
-        save_json(out / 'oof_provenance.json', {'method': 'reuse_complete_oof_scores',
-                                              'sources': sources})
-    else:
-        result = evaluate_cv(train, config, n_splits=n_splits, predictions=True,
-                             on_fold=lambda n, acc: print(f'Fold {n}/{n_splits}: {acc:.2%}', flush=True))
-        predictions = result['predictions']
+    result = evaluate_cv(train, config, n_splits=n_splits, predictions=True,
+                         on_fold=lambda n, acc: print(f'Fold {n}/{n_splits}: {acc:.2%}', flush=True))
+    predictions = result['predictions']
     predictions.to_csv(out / 'oof_predictions.csv', index=False)
     labels_sorted = sorted(train.label.unique())
     _write_confusion(predictions, labels_sorted, out, prefix='oof_')

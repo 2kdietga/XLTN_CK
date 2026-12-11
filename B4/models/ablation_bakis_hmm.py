@@ -137,6 +137,32 @@ class AblationBakisHMM:
     def predict(self, sequence):
         return self.decode(sequence)[1]
 
+    def score_many(self, sequences):
+        """Batch Gaussian emissions while keeping HMM recurrences per file."""
+        from hmmlearn import _hmmc
+        if not sequences:
+            return []
+        lengths = [len(x) for x in sequences]
+        if min(lengths) == 0:
+            raise ValueError('Empty feature sequence')
+        emissions = self.config.alpha * self.model._compute_log_likelihood(np.concatenate(sequences))
+        trans = (np.triu(np.tril(self.model.transmat_, 2))
+                 if self.config.score_mode == 'viterbi' else self.model.transmat_)
+        decoder = _hmmc.viterbi if self.config.score_mode == 'viterbi' else _hmmc.forward_log
+        scores, start = [], 0
+        for length in lengths:
+            current = np.ascontiguousarray(emissions[start:start+length])
+            start += length
+            score = -np.inf
+            if self.config.force_end_state:
+                constrained = current.copy()
+                constrained[-1, :-1] = -np.inf
+                score = decoder(self.model.startprob_, trans, constrained)[0]
+            if not np.isfinite(score):
+                score = decoder(self.model.startprob_, trans, current)[0]
+            scores.append(float(score))
+        return scores
+
 
 class AblationWordHMM:
     """Bakis word recognizer with mixture and covariance regularization."""
@@ -173,6 +199,13 @@ class AblationWordHMM:
 
     def score_one(self, sequence):
         return {label: model.score(sequence) for label, model in self.models.items()}
+
+    def score_many(self, sequences):
+        rows = [{} for _ in sequences]
+        for label, model in self.models.items():
+            for row, score in zip(rows, model.score_many(sequences)):
+                row[label] = score
+        return rows
 
     def predict_one(self, sequence):
         scores = self.score_one(sequence)
