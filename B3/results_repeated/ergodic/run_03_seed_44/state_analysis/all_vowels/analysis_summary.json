@@ -1,0 +1,158 @@
+{
+  "note": "Frames are decoded by the model for their known vowel. Speaker/state association is descriptive and does not establish that a state represents identity.",
+  "projection": "pca",
+  "split_counts": {
+    "test": 70,
+    "train": 140
+  },
+  "vowel_counts": {
+    "test/a": 14,
+    "test/e": 14,
+    "test/i": 14,
+    "test/o": 14,
+    "test/u": 14,
+    "train/a": 28,
+    "train/e": 28,
+    "train/i": 28,
+    "train/o": 28,
+    "train/u": 28
+  },
+  "state_count": 5,
+  "speaker_state_nmi": [
+    {
+      "vowel": "a",
+      "split": "all",
+      "speaker_state_nmi": 0.24501486757457241,
+      "state_given_speaker_entropy_bits": 1.3040373660235716,
+      "mean_state_entropy_per_speaker_bits": 1.3208063842295288,
+      "speakers": 42,
+      "frames": 1526
+    },
+    {
+      "vowel": "a",
+      "split": "train",
+      "speaker_state_nmi": 0.27949758861935753,
+      "state_given_speaker_entropy_bits": 1.2895851253638613,
+      "mean_state_entropy_per_speaker_bits": 1.3067794663810328,
+      "speakers": 28,
+      "frames": 1030
+    },
+    {
+      "vowel": "a",
+      "split": "test",
+      "speaker_state_nmi": 0.2083582970369402,
+      "state_given_speaker_entropy_bits": 1.3340490754580472,
+      "mean_state_entropy_per_speaker_bits": 1.3488602199265205,
+      "speakers": 14,
+      "frames": 496
+    },
+    {
+      "vowel": "e",
+      "split": "all",
+      "speaker_state_nmi": 0.2586044339776455,
+      "state_given_speaker_entropy_bits": 1.2149968245317906,
+      "mean_state_entropy_per_speaker_bits": 1.2437922500730443,
+      "speakers": 42,
+      "frames": 1424
+    },
+    {
+      "vowel": "e",
+      "split": "train",
+      "speaker_state_nmi": 0.2744404030304518,
+      "state_given_speaker_entropy_bits": 1.3007475289755934,
+      "mean_state_entropy_per_speaker_bits": 1.3393925787504917,
+      "speakers": 28,
+      "frames": 930
+    },
+    {
+      "vowel": "e",
+      "split": "test",
+      "speaker_state_nmi": 0.26441335017339546,
+      "state_given_speaker_entropy_bits": 1.0535633121173449,
+      "mean_state_entropy_per_speaker_bits": 1.0525915927181495,
+      "speakers": 14,
+      "frames": 494
+    },
+    {
+      "vowel": "i",
+      "split": "all",
+      "speaker_state_nmi": 0.20794190420960681,
+      "state_given_speaker_entropy_bits": 1.4099255357393217,
+      "mean_state_entropy_per_speaker_bits": 1.4177869584127087,
+      "speakers": 42,
+      "frames": 1274
+    },
+    {
+      "vowel": "i",
+      "split": "train",
+      "speaker_state_nmi": 0.24399533384756583,
+      "state_given_speaker_entropy_bits": 1.352582144363784,
+      "mean_state_entropy_per_speaker_bits": 1.3514242312116445,
+      "speakers": 28,
+      "frames": 867
+    },
+    {
+      "vowel": "i",
+      "split": "test",
+      "speaker_state_nmi": 0.20993676471307762,
+      "state_given_speaker_entropy_bits": 1.5320796397260388,
+      "mean_state_entropy_per_speaker_bits": 1.550512412814837,
+      "speakers": 14,
+      "frames": 407
+    },
+    {
+      "vowel": "o",
+      "split": "all",
+      "speaker_state_nmi": 0.2679880493788901,
+      "state_given_speaker_entropy_bits": 1.1179697518828675,
+      "mean_state_entropy_per_speaker_bits": 1.1290042681113637,
+      "speakers": 42,
+      "frames": 1448
+    },
+    {
+      "vowel": "o",
+      "split": "train",
+      "speaker_state_nmi": 0.31778548870807066,
+      "state_given_speaker_entropy_bits": 1.1052857227265154,
+      "mean_state_entropy_per_speaker_bits": 1.1140557056054463,
+      "speakers": 28,
+      "frames": 983
+    },
+    {
+      "vowel": "o",
+      "split": "test",
+      "speaker_state_nmi": 0.216279759005996,
+      "state_given_speaker_entropy_bits": 1.144783516744571,
+      "mean_state_entropy_per_speaker_bits": 1.1589013931231977,
+      "speakers": 14,
+      "frames": 465
+    },
+    {
+      "vowel": "u",
+      "split": "all",
+      "speaker_state_nmi": 0.20478596514698,
+      "state_given_speaker_entropy_bits": 1.416704493000049,
+      "mean_state_entropy_per_speaker_bits": 1.4234277173113592,
+      "speakers": 42,
+      "frames": 1288
+    },
+    {
+      "vowel": "u",
+      "split": "train",
+      "speaker_state_nmi": 0.23667820632159955,
+      "state_given_speaker_entropy_bits": 1.3869302930277803,
+      "mean_state_entropy_per_speaker_bits": 1.3905807441033444,
+      "speakers": 28,
+      "frames": 894
+    },
+    {
+      "vowel": "u",
+      "split": "test",
+      "speaker_state_nmi": 0.1994220227880624,
+      "state_given_speaker_entropy_bits": 1.4842632107036198,
+      "mean_state_entropy_per_speaker_bits": 1.4891216637273887,
+      "speakers": 14,
+      "frames": 394
+    }
+  ]
+}

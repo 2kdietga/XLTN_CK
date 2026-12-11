@@ -1,0 +1,57 @@
+BÀI 3 — NHẬN DẠNG 5 NGUYÊN ÂM BẰNG MFCC + GMM-HMM
+
+1. Mục tiêu và luồng xử lý
+
+Nhận dạng một trong năm nguyên âm a, e, i, o, u từ file WAV 16 kHz. Luồng hiện tại:
+WAV -> xác định đoạn tiếng nói -> MFCC và delta -> chấm điểm bằng 5 mô hình GMM-HMM -> chọn nguyên âm có log likelihood lớn nhất.
+
+Tập huấn luyện mặc định: data/data_123/NguyenAmHuanLuyen-16k.
+Tập kiểm thử mặc định: data/data_123/NguyenAmKiemThu-16k.
+Chỉ dùng tập huấn luyện để tìm tham số; tập kiểm thử dùng ở bước đánh giá cuối.
+
+2. Các module trong B3
+
+- B3/config.py: Lưu và kiểm tra cấu hình thí nghiệm: kiến trúc HMM, số đặc trưng (13/26/39), số trạng thái, số Gaussian mỗi trạng thái, tham số MFCC, delta và EM.
+- B3/data.py: Đọc danh sách file và nhãn; dùng common.audio để đọc WAV, common.silence_removal để tìm các đoạn tiếng nói, lấy đoạn dài nhất rồi trích xuất đặc trưng cho từng file.
+- B3/features/mfcc.py: Gọi bộ trích MFCC dùng chung trong common/mfcc.py; kiểm tra ma trận đầu ra hợp lệ.
+- B3/features/delta.py: Tạo delta bậc 1 và bậc 2. 13 chiều = MFCC; 26 chiều = MFCC + delta; 39 chiều = MFCC + delta + delta-delta.
+- B3/features/pipeline.py: Ghép bước MFCC và delta thành một chuỗi xử lý đặc trưng cho mỗi đoạn tiếng nói.
+- B3/models/gmm_hmm.py: Huấn luyện một GMM-HMM riêng cho mỗi nguyên âm. Có hai kiến trúc: left-right bắt đầu ở trạng thái 0, chỉ ở lại hoặc tiến sang trạng thái tiếp theo; ergodic cho phép chuyển tự do giữa các trạng thái. Dự đoán bằng cách chọn mô hình có log likelihood lớn nhất; giải mã chuỗi trạng thái tối ưu bằng Viterbi.
+- B3/training/cross_validation.py: Đánh giá chéo 5 fold bằng GroupKFold theo người nói để một người không xuất hiện ở cả train và validation trong cùng fold. Tính accuracy trung bình và độ lệch chuẩn.
+- B3/training/optimization.py: Grid search 27 tổ hợp (3 số chiều đặc trưng x 3 số trạng thái x 3 số Gaussian); sau đó Optuna tinh chỉnh các tham số còn lại cho top K tổ hợp. In accuracy và tiến độ bằng tqdm; lưu bảng kết quả và best_config.json.
+- B3/evaluation.py: Đánh giá validation ngoài fold; huấn luyện lại trên toàn bộ tập train và đánh giá một lần trên tập test. Lưu model, dự đoán, accuracy, confusion matrix, lịch sử EM và 5 mẫu Viterbi.
+- B3/visualization.py: Vẽ confusion matrix, đường hội tụ log likelihood của EM, và hình Viterbi gồm waveform ở trên, chuỗi trạng thái dạng bậc thang theo thời gian ở dưới.
+- B3/run.py: Giao diện dòng lệnh điều phối baseline, grid, optuna, final và optimize.
+
+3. Các lệnh chạy chính
+
+Chạy từ thư mục gốc dự án:
+  .\.venv312\Scripts\python.exe -m B3.run baseline
+  .\.venv312\Scripts\python.exe -m B3.run grid
+  .\.venv312\Scripts\python.exe -m B3.run optuna --n-features 13 --states 3 --mixes 1 --trials 10
+  .\.venv312\Scripts\python.exe -m B3.run optimize --top-k 3 --trials 10 --seed 42
+  .\.venv312\Scripts\python.exe -m B3.run optimize --topology ergodic --top-k 3 --trials 10 --seed 42
+  .\.venv312\Scripts\python.exe -m B3.run final --config-json B3/results/<lan_chay>/best_config.json --out B3/results/final_rieng
+
+Lệnh optimize chạy grid -> Optuna -> validation -> test và tạo thư mục kết quả có dấu thời gian trong B3/results/. Lệnh final dùng cấu hình được chỉ định để huấn luyện và đánh giá test.
+
+4. File kết quả nên đưa vào slide
+
+- grid_results.csv, grid_top_k.csv: So sánh các tổ hợp cấu trúc.
+- optuna_trials.csv, optuna_ranking.csv, best_config.json: Quá trình tối ưu và cấu hình được chọn theo accuracy đánh giá chéo trên train.
+- validation/metrics.json, validation/confusion_matrix.png: Kết quả đánh giá chéo trên train.
+- final/test_metrics.json, final/confusion_matrix.png, final/test_predictions.csv: Accuracy và các lỗi trên tập test độc lập.
+- final/em_convergence.png: Sự thay đổi log likelihood trong các vòng EM.
+- final/viterbi/sample_01.png đến sample_05.png: Năm mẫu được chọn ngẫu nhiên, mỗi nguyên âm một mẫu; waveform và đường trạng thái Viterbi.
+- final/model.joblib: Cấu hình và các mô hình đã huấn luyện.
+
+5. Gợi ý bố cục slide ngắn
+
+Slide 1: Bài toán, dữ liệu và sơ đồ luồng xử lý.
+Slide 2: Cắt tiếng nói và trích MFCC/delta.
+Slide 3: Mỗi nguyên âm một GMM-HMM Left-to-Right; giải thích số trạng thái, Gaussian và Viterbi.
+Slide 4: GroupKFold theo người nói, grid search và Optuna; chọn cấu hình bằng validation.
+Slide 5: Accuracy test, confusion matrix và các mẫu sai.
+Slide 6: Ảnh Viterbi của 5 mẫu và biểu đồ hội tụ EM.
+
+Lưu ý: Kết quả trong các thư mục cũ được tạo trước khi đổi sang Left-to-Right không đại diện cho mô hình hiện tại. Cần chạy lại optimize/final và lấy số liệu, hình từ cùng một thư mục kết quả mới khi làm slide.

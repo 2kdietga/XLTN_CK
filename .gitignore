@@ -3,3 +3,4 @@ __pycache__/
 .ipynb_checkpoints/
 *.pyc
 B2/outputs/slide_figures
+.venv312/

@@ -13,3 +13,4 @@ ipykernel
 optuna
 joblib
 plotly
+silero-vad[onnx-cpu]==6.3
